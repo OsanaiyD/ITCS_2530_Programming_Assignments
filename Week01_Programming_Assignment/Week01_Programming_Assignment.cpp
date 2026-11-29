@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <iomanip>
 #include <fstream>
@@ -8,28 +7,36 @@ using namespace std;
 // Enum Skill rating for the player (Beginner = 0, Amateur = 1, Pro = 2)
 enum SkillLevel { BEGINNER, AMATEUR, PRO };
 
+// STRUCT: groups together everything about one week of tennis practice.
+struct PracticeWeek
+{
+    int weekNumber;   // which week this is (1 - 5)
+    double hours;     // hours practiced that week
+    string focus;     // skill worked on that week (ex: serve, backhand)
+};
+
 //Console color
 void changeColor()
 {
-	system("color 0A");
+    system("color 0A");
 }
 
 //Display
 void displayBanner()
 {
-	cout << "===============================================\n";
-	cout << "          WELCOME TO THE TENNIS REPORT\n";
-	cout << "===============================================\n\n";
+    cout << "===============================================\n";
+    cout << "          WELCOME TO THE TENNIS REPORT\n";
+    cout << "===============================================\n\n";
 }
 
 string getPlayerName()
 {
-	string playerName;
-	
+    string playerName;
+
     cout << "Please type your full name: ";
-	getline(cin, playerName);
-	
-	while (playerName.empty())
+    getline(cin, playerName);
+
+    while (playerName.empty())
     {
         cout << "Invalid input. Please enter your full name: ";
         getline(cin, playerName);
@@ -37,6 +44,25 @@ string getPlayerName()
 
     return playerName;
 }
+
+// Get a line of text that can't be left empty
+string getValidText(string prompt)
+{
+    string text;
+
+    cout << prompt;
+    getline(cin, text);
+
+    while (text.empty())
+    {
+        cout << "Invalid input. Please type something: ";
+        getline(cin, text);
+    }
+
+    return text;
+}
+
+
 
 int getValidMatches(string prompt)
 {
@@ -103,28 +129,38 @@ void calculateStats(double practiceHoursPerWeek, int matchesPerMonth, double& ye
     averageMatchesPerWeek = matchesPerMonth / 4.0;
 }
 
-// ARRAY: fill array with practice hours for each of the last 5 weeks
-void fillWeeklyHours(double loggedHours[], int size)
+// STRUCT + ARRAY: fill array with practice hours for each of the last 5 weeks
+void fillPracticeWeeks(PracticeWeek weeks[], int size)
 {
-    cout << "\nEnter the practice hours you logged each week: \n";
+    cout << "\nEnter your practice info for each of the last " << size << " weeks: \n";
 
     for (int i = 0; i < size; i++)
     {
-        cout << " Week " << i + 1;
-        loggedHours[i] = getValidPracticeHours(": ");
+        cout << "\n Week " << i + 1 << '\n';
+        weeks[i].weekNumber = i + 1;
+        weeks[i].hours = getValidPracticeHours(" Hours practiced: ");
+        weeks[i].focus = getValidText(" What did you focus on (ex: serve, backhand)");
     }
 }
 
-// Find average of an array of doubles
-double findAverage(const double values[], int size)
+//STRUCT: process the array of structs to find avg weekly hours
+double calculateAverageHours(const PracticeWeek weeks[], int size)
 {
     double total = 0;
 
     for (int i = 0; i < size; i++)
     {
-        total += values[i];
+        total += weeks[i].hours;
     }
     return total / size;
+}
+
+//STRUCT: print one week as a row of the practice table
+void displayWeek(const PracticeWeek& week)
+{
+    cout << left << setw(8) << week.weekNumber
+        << setw(10) << week.hours
+        << week.focus << '\n';
 }
 
 // Pick a skill level (compound conditions)
@@ -164,7 +200,7 @@ string getSkillName(SkillLevel level)
 void displayReport(string playerName, int tennismatches,
     double practiceHoursPerWeek, int matchesPerMonth,
     double averageMatchesPerWeek, double yearlyPracticeHours,
-    const double loggedHours[], int weeks, double averageLoggedHours, SkillLevel level)
+    const PracticeWeek weeks[], int numWeeks, double averageLoggedHours, SkillLevel level)
 {
     cout << fixed << setprecision(2);
 
@@ -190,22 +226,23 @@ void displayReport(string playerName, int tennismatches,
     cout << left << setw(30) << "Yearly Practice Hours"
         << ": " << yearlyPracticeHours << '\n';
 
-    cout << left << setw(30) << "Avg Logged Hours (5 Weeks)" 
+    cout << left << setw(30) << "Avg Logged Hours (5 Weeks)"
         << ": " << averageLoggedHours << '\n';
 
     cout << left << setw(30) << "Skill Level"
-        << ": " << getSkillName(level) << '\n';             
+        << ": " << getSkillName(level) << '\n';
 
     cout << "===============================================\n";
 
-    //array contents
-    cout << "\nLOGGED HOURS BY WEEK \n";
-    for (int i = 0; i < weeks; i++)
+    // array of structs contents, one row per week
+    cout << "\nPRACTICE LOG\n";
+    cout << left << setw(8) << "Week" << setw(10) << "Hours" << "Focus\n";
+    cout << "-----------------------------------------------\n";
+
+    for (int i = 0; i < numWeeks; i++)
     {
-        cout << "Week " << i + 1 << ": "
-            << right << setw(8) << loggedHours[i] << '\n';
+        displayWeek(weeks[i]);
     }
-    cout << left;
 
 
     // First if/else 
@@ -238,7 +275,7 @@ void displayReport(string playerName, int tennismatches,
 void saveReport(string playerName, int tennismatches,
     double practiceHoursPerWeek, int matchesPerMonth,
     double averageMatchesPerWeek, double yearlyPracticeHours,
-    const double loggedHours[], int weeks, double averageLoggedHours, SkillLevel level)
+    const PracticeWeek weeks[], int numWeeks, double averageLoggedHours, SkillLevel level)
 {
     ofstream reportFile("report.txt");
 
@@ -276,14 +313,17 @@ void saveReport(string playerName, int tennismatches,
 
         reportFile << "===============================================\n";
 
-        // array contents
-        reportFile << "\nLOGGED HOURS BY WEEK\n";
-        for (int i = 0; i < weeks; i++)
+        // array of structs contents, one row per week
+        reportFile << "\nPRACTICE LOG\n";
+        reportFile << left << setw(8) << "Week" << setw(10) << "Hours" << "Focus\n";
+        reportFile << "-----------------------------------------------\n";
+
+        for (int i = 0; i < numWeeks; i++)
         {
-            reportFile << "Week " << i + 1 << ": "
-                << right << setw(8) << loggedHours[i] << '\n';
+            reportFile << left << setw(8) << weeks[i].weekNumber
+                << setw(10) << weeks[i].hours
+                << weeks[i].focus << '\n';
         }
-        reportFile << left;
 
         // First if/else report
         reportFile << "\nTENNIS PRACTICE EVALUATION\n";
@@ -359,11 +399,11 @@ int main()
     double practiceHoursPerWeek;
     int matchesPerMonth;
     int dashboard;
-    double totalPracticeHours = 0; 
+    double totalPracticeHours = 0;
     const int WEEKS = 5;
-    double loggedHours[WEEKS] = { 0 }; 
+    PracticeWeek practiceWeeks[WEEKS];   // local array of structs
     double averageLoggedHours;
-    SkillLevel level; 
+    SkillLevel level;
 
 
 
@@ -378,21 +418,21 @@ int main()
     collectInput(playerName, tennismatches,
         practiceHoursPerWeek, matchesPerMonth);
 
-    // filling array
-    fillWeeklyHours(loggedHours, WEEKS);
+    // fill the array of structs
+    fillPracticeWeeks(practiceWeeks, WEEKS);
 
     // Calculate tennis statistics
     calculateStats(practiceHoursPerWeek, matchesPerMonth,
         yearlyPracticeHours, averageMatchesPerWeek);
 
-    averageLoggedHours = findAverage(loggedHours, WEEKS);
+    averageLoggedHours = calculateAverageHours(practiceWeeks, WEEKS);
     level = determineSkillLevel(averageLoggedHours, matchesPerMonth);
 
     // Display tennis report
     displayReport(playerName, tennismatches,
         practiceHoursPerWeek, matchesPerMonth,
         averageMatchesPerWeek, yearlyPracticeHours,
-        loggedHours, WEEKS, averageLoggedHours, level);
+        practiceWeeks, WEEKS, averageLoggedHours, level);
 
     // Repeat menu until the user exits
     do
@@ -411,18 +451,19 @@ int main()
             cout << "Practice hours per year: "
                 << yearlyPracticeHours << '\n';
 
-            // For loop: Display five weeks of practice
+            // For loop: display five weeks of practice
             cout << "\nFIVE-WEEK PRACTICE SUMMARY\n";
 
             totalPracticeHours = 0;
 
             for (int week = 1; week <= WEEKS; week++)
             {
-                totalPracticeHours += loggedHours[week - 1];
+                totalPracticeHours += practiceWeeks[week - 1].hours;
 
                 cout << "Week " << week
-                    << " | Practice Hours: " << loggedHours[week - 1]
-                    << " | Total Hours: " << totalPracticeHours << '\n';
+                    << " | Practice Hours: " << practiceWeeks[week - 1].hours
+                    << " | Total Hours: " << totalPracticeHours
+                    << " | Focus: " << practiceWeeks[week - 1].focus << '\n';
             }
 
             break;
@@ -442,7 +483,7 @@ int main()
             break;
 
         case 3:
-            cout << "\nThank you for using the Tennis Report!\n";
+            cout << "\nExiting the menu...\n";
             break;
         }
 
@@ -452,7 +493,7 @@ int main()
     saveReport(playerName, tennismatches,
         practiceHoursPerWeek, matchesPerMonth,
         averageMatchesPerWeek, yearlyPracticeHours,
-        loggedHours, WEEKS, averageLoggedHours, level);
+        practiceWeeks, WEEKS, averageLoggedHours, level);
 
     cout << "\nYour report has been saved to report.txt.\n";
     cout << "Thank you for using the Tennis Report!\n";
