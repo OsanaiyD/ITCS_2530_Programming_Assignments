@@ -2,16 +2,27 @@
 ===============================================
                  TENNIS SUMMARY
 ===============================================
-Player Name                   : Sally Al Juboori
-Matches Watched Per Month     : 3
-Practice Hours Per Week       : 40.00
-Matches Played Per Month      : 5
-Average Matches Per Week      : 1.25
-Yearly Practice Hours         : 2080.00
+Player Name                   : Sally
+Matches Watched Per Month     : 1
+Practice Hours Per Week       : 2.00
+Matches Played Per Month      : 10
+Average Matches Per Week      : 2.50
+Yearly Practice Hours         : 104.00
+Avg Logged Hours (5 Weeks)    : 5.60
+Skill Level                   : Amateur
 ===============================================
 
+PRACTICE LOG
+Week    Hours     Focus
+-----------------------------------------------
+1       5.00       serve
+2       6.00       serve
+3       3.00       backhand
+4       7.00       backhand
+5       7.00       backhand
+
 TENNIS PRACTICE EVALUATION
-You are a regular tennis player!
+You can still improve your tennis skills by practicing more.
 
 TENNIS INTEREST EVALUATION
-You have a good interest in tennis!
+Try watching or playing more tennis matches!
